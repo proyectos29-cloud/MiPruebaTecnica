@@ -57,9 +57,9 @@ namespace MiPruebaTecnica.Controllers
             else
             {
                 usuario.IntentosFallidos++;
-                if (usuario.IntentosFallidos >= 3)
+                if (usuario.IntentosFallidos >= 1)
                 {
-                    usuario.BloqueadoHasta = DateTime.Now.AddMinutes(15);
+                    usuario.BloqueadoHasta = DateTime.Now.AddSeconds(10);
                 }
                 _context.SaveChanges();
                 
