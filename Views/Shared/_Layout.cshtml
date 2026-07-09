@@ -13,12 +13,13 @@
 <body>
 
     @{
-        // Obtenemos la acción actual de forma segura
         var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
-        bool isLogin = currentAction.Equals("Login", StringComparison.OrdinalIgnoreCase);
+        // Define páginas que no requieren sidebar ni temporizador
+        bool isPublicPage = currentAction.Equals("Login", StringComparison.OrdinalIgnoreCase) || 
+                            currentAction.Equals("Bienvenida", StringComparison.OrdinalIgnoreCase);
     }
 
-    @if (!isLogin)
+    @if (!isPublicPage)
     {
         <div class="header-top d-flex align-items-center px-3 justify-content-between">
             <span></span> <div>Osorio Montes, Adriana | Operador</div>
@@ -36,12 +37,12 @@
     }
     else
     {
-        <main class="p-4">
+        <main>
             @RenderBody()
         </main>
     }
 
-    <div class="modal fade" id="sessionModal" data-bs-backdrop="static" tabindex="-1">
+    <div class="modal fade" id="sessionModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content shadow-lg border-0">
                 <div class="modal-body p-4">
@@ -62,27 +63,38 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     
-    @if (!isLogin)
+    @if (!isPublicPage)
     {
         <script>
             let warningTimer;
+            const modalElement = document.getElementById('sessionModal');
+            const sessionModal = new bootstrap.Modal(modalElement);
+
             function showWarning() {
-                const modalElement = document.getElementById('sessionModal');
-                if (modalElement) {
-                    new bootstrap.Modal(modalElement).show();
-                    let seconds = 30;
-                    warningTimer = setInterval(() => {
-                        seconds--;
-                        document.getElementById('secondsLeft').innerText = seconds;
-                        if (seconds <= 0) {
-                            clearInterval(warningTimer);
-                            window.location.href = '/Home/Login';
-                        }
-                    }, 1000);
-                }
+                sessionModal.show();
+                let seconds = 30;
+                document.getElementById('secondsLeft').innerText = seconds;
+                
+                warningTimer = setInterval(() => {
+                    seconds--;
+                    document.getElementById('secondsLeft').innerText = seconds;
+                    if (seconds <= 0) {
+                        clearInterval(warningTimer);
+                        window.location.href = '/Home/Login';
+                    }
+                }, 1000);
             }
-            function extendSession() { clearInterval(warningTimer); window.location.reload(); }
-            setTimeout(showWarning, 5000); 
+
+            function extendSession() { 
+                clearInterval(warningTimer);
+                sessionModal.hide();
+                // Aquí el cronómetro se reinicia
+                clearTimeout(window.sessionTimeout);
+                window.sessionTimeout = setTimeout(showWarning, 10000);
+            }
+
+            // Inicia el temporizador de 5 minutos al cargar la página
+            window.sessionTimeout = setTimeout(showWarning, 10000);
         </script>
     }
 </body>
